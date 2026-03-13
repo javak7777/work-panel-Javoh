@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Work Task Tracker</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background:#f2f5f9;
+margin:0;
+padding:40px;
+}
+
+.container{
+max-width:800px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1{
+margin-top:0;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+font-size:18px;
+}
+
+.progress-bar{
+height:20px;
+background:#e0e0e0;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:25px;
+}
+
+.progress{
+height:100%;
+width:0%;
+background:#4caf50;
+transition:0.3s;
+}
+
+.task{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px;
+border-bottom:1px solid #eee;
+}
+
+.task button{
+margin-left:8px;
+padding:6px 10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+.start{
+background:#2196f3;
+color:white;
+}
+
+.done{
+background:#4caf50;
+color:white;
+}
+
+.time{
+font-size:14px;
+color:#555;
+}
+
+#completeMessage{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+color:#2e7d32;
+font-weight:bold;
+border-radius:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Рабочие задачи</h1>
+
+<div class="top">
+<div>Начало работы: <b>09:00</b></div>
+<div>Прошло времени: <span id="workTime">0:00</span></div>
+</div>
+
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<div id="tasks"></div>
+
+<div id="completeMessage">
+✅ Все задачи выполнены. Свободен для дополнительных задач.
+</div>
+
+</div>
+
+<script>
+
+let taskList=[
+"Пришел на работу",
+"Обход",
+"Исправление ошибок найденныхх при обходе",
+"Заполнить табель",
+"Созвон с командой",
+"Подготовка ДМС",
+"Проверить заявки",
+"Отправка ДМС",
+"Раздача Почты",
+"Отправить результаты"
+]
+
+let tasks=document.getElementById("tasks")
+
+let activeTask=null
+let startTime=0
+
+taskList.forEach((t,i)=>{
+
+let div=document.createElement("div")
+div.className="task"
+
+div.innerHTML=`
+<div>
+${t}
+<div class="time" id="time${i}">время: 0 мин</div>
+</div>
+
+<div>
+<button class="start" onclick="startTask(${i})">Начать</button>
+<button class="done" onclick="finishTask(${i})">Готово</button>
+</div>
+`
+
+tasks.appendChild(div)
+
+})
+
+let times={}
+let doneTasks={}
+
+function startTask(i){
+
+activeTask=i
+startTime=Date.now()
+
+}
+
+function finishTask(i){
+
+if(activeTask===i){
+
+let minutes=Math.round((Date.now()-startTime)/60000)
+
+times[i]=minutes
+
+document.getElementById("time"+i).innerText="время: "+minutes+" мин"
+
+doneTasks[i]=true
+
+updateProgress()
+
+activeTask=null
+
+}
+
+}
+
+function updateProgress(){
+
+let done=Object.keys(doneTasks).length
+let percent=Math.round(done/taskList.length*100)
+
+document.getElementById("progress").style.width=percent+"%"
+
+if(done===taskList.length){
+
+document.getElementById("completeMessage").style.display="block"
+
+}
+
+}
+
+function updateWorkTime(){
+
+let start=new Date()
+start.setHours(9,0,0)
+
+let now=new Date()
+
+let diff=Math.max(0,now-start)
+
+let h=Math.floor(diff/1000/60/60)
+let m=Math.floor((diff/1000/60)%60)
+
+document.getElementById("workTime").innerText=h+":"+String(m).padStart(2,"0")
+
+}
+
+setInterval(updateWorkTime,1000)
+
+<script>
+// ...весь основной код: задачи, таймеры, чат, функции renderTasks, startTask, finishTask, updateWorkTime и т.д.
+
+// --- Вставляем автосброс ---
+function resetDaily(){
+    let lastDate = localStorage.getItem("lastWorkDay")
+    let today = new Date().toDateString()
+    
+    if(lastDate !== today){
+        localStorage.setItem("lastWorkDay", today)
+        taskList=[]
+        times={}
+        doneTasks={}
+        document.getElementById("tasks").innerHTML=""
+        document.getElementById("progress").style.width="0%"
+        document.getElementById("completeMessage").style.display="none"
+    }
+}
+
+// вызываем один раз при загрузке страницы
+resetDaily();
+
+</script>
+
+</body>
+</html>
